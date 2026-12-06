@@ -1,0 +1,1 @@
+Avoid duplicate ``Provides-Extra`` metadata and warn only when distinct extra names normalize to the same value.
