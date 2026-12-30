@@ -130,8 +130,13 @@ def unpack_directory(filename, extract_dir, progress_filter=default_filter) -> N
     }
     for base, dirs, files in os.walk(filename):
         src, dst = paths[base]
-        for d in dirs:
-            paths[os.path.join(base, d)] = src + d + '/', os.path.join(dst, d)
+        for d in dirs[:]:
+            source = src + d + '/'
+            target = progress_filter(source, os.path.join(dst, d))
+            if not target:
+                dirs.remove(d)
+                continue
+            paths[os.path.join(base, d)] = source, target
         for f in files:
             target = os.path.join(dst, f)
             target = progress_filter(src + f, target)

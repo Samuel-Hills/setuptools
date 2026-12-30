@@ -1,0 +1,1 @@
+Honor ``progress_filter`` for directories when unpacking directory trees.
