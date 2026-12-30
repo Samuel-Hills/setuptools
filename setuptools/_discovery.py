@@ -5,16 +5,24 @@ import packaging.requirements
 
 
 # from coherent.build.discovery
+def _extras_from_markers(markers):
+    extras = set()
+    for marker in markers:
+        if isinstance(marker, list):
+            extras.update(_extras_from_markers(marker))
+        elif (
+            isinstance(marker, tuple)
+            and len(marker) == 3
+            and marker[0].value == 'extra'
+            and marker[1].value == '=='
+        ):
+            extras.add(marker[2].value)
+    return extras
+
+
 def extras_from_dep(dep):
-    try:
-        markers = packaging.requirements.Requirement(dep).marker._markers
-    except AttributeError:
-        markers = ()
-    return {
-        marker[2].value
-        for marker in markers
-        if isinstance(marker, tuple) and marker[0].value == 'extra'
-    }
+    marker = packaging.requirements.Requirement(dep).marker
+    return _extras_from_markers(getattr(marker, '_markers', ()))
 
 
 def extras_from_deps(deps):

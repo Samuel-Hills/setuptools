@@ -1,0 +1,1 @@
+Recognize parenthesized extra markers when converting wheel requirements to eggs.
