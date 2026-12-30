@@ -1,0 +1,1 @@
+Allow ``ensure_directory`` to accept paths that have no parent directory.
