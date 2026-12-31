@@ -1,0 +1,1 @@
+Updated the editable-install warning test for pip 26.3's ``BuildBackendWarning`` wrapper.
