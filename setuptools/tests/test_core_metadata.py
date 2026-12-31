@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import functools
 import io
+import warnings
 from email import message_from_string
 from email.generator import Generator
 from email.message import EmailMessage
@@ -17,9 +18,14 @@ import pytest
 from packaging.metadata import Metadata
 
 from setuptools import sic
-from setuptools._core_metadata import rfc822_escape, rfc822_unescape
+from setuptools._core_metadata import (
+    _write_provides_extra,
+    rfc822_escape,
+    rfc822_unescape,
+)
 from setuptools.config import expand, setupcfg
 from setuptools.dist import Distribution
+from setuptools.warnings import SetuptoolsDeprecationWarning
 
 from .config.downloads import retrieve_file, urls_from_file
 
@@ -66,6 +72,33 @@ EXAMPLE_BASE_INFO = dict(
 )
 def test_rfc822_unescape(content, result):
     assert (result or content) == rfc822_unescape(rfc822_escape(content))
+
+
+def test_write_provides_extra_deduplicates_normalized_names():
+    output = io.StringIO()
+    processed_extras = {}
+
+    _write_provides_extra(output, processed_extras, "dev-test", "dev_test")
+    with pytest.warns(
+        SetuptoolsDeprecationWarning,
+        match="dev_test.*dev-test.*normalize to the same value",
+    ):
+        _write_provides_extra(output, processed_extras, "dev-test", "dev-test")
+
+    assert output.getvalue() == "Provides-Extra: dev-test\n"
+
+
+def test_write_provides_extra_does_not_warn_for_repeated_name():
+    output = io.StringIO()
+    processed_extras = {}
+    _write_provides_extra(output, processed_extras, "mysql", "mysql")
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        _write_provides_extra(output, processed_extras, "mysql", "mysql")
+
+    assert caught == []
+    assert output.getvalue() == "Provides-Extra: mysql\n"
 
 
 def __read_test_cases():
